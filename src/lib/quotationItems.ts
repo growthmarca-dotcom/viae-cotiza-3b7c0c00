@@ -182,7 +182,7 @@ function draftToPayload(quotationId: string, d: QuotationItemDraft, position: nu
     taxes: num(d.taxes) ?? 0,
     notes: text(d.notes),
     details: d.catalog
-      ? ({ requirement: d.requirement, catalog: d.catalog } as unknown as Json)
+      ? ({ requirement: d.requirement, catalog: d.catalog } as unknown as NonNullable<Json>)
       : { requirement: d.requirement },
     position,
   };

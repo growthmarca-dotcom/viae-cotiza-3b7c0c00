@@ -103,18 +103,21 @@ export function dailyRates(periods: RatePeriod[], unitId: string | null): Map<st
   return out;
 }
 
-export type RatePeriodInput = Omit<RatePeriod, "id" | "ruleId" | "active">;
+export type RatePeriodInput = Omit<RatePeriod, "id" | "ruleId" | "active" | "price"> & { price: number | string };
 
 function validate(i: RatePeriodInput) {
   if (!i.from || !i.to) throw new Error("Indicá la primera y la última noche del período.");
   if (i.to < i.from) throw new Error("La última noche debe ser igual o posterior a la primera.");
-  if (!(i.price >= 0)) throw new Error("El precio por noche debe ser 0 o mayor.");
+  if (typeof i.price === "string" && !i.price.trim()) throw new Error("Ingresá el precio por noche.");
+  const price = Number(i.price);
+  if (!Number.isFinite(price) || price < 0) throw new Error("El precio por noche debe ser 0 o mayor.");
   if (!(i.minNights >= 1)) throw new Error("La estadía mínima debe ser de al menos 1 noche.");
   if (!i.currency) throw new Error("Elegí la moneda.");
+  return price;
 }
 
 export async function saveRatePeriod(productId: string, input: RatePeriodInput, current?: RatePeriod) {
-  validate(input);
+  const price = validate(input);
   const profile = {
     name: input.name.trim() || `Tarifa ${input.from}`,
     product_variant_id: input.unitId,
@@ -123,7 +126,7 @@ export async function saveRatePeriod(productId: string, input: RatePeriodInput, 
     currency: input.currency,
     status: "active" as const,
   };
-  const rule = { rule_type: "fixed" as const, calculation_type: "per_unit" as const, value: input.price, min_quantity: input.minNights, currency: input.currency, active: true };
+  const rule = { rule_type: "fixed" as const, calculation_type: "per_unit" as const, value: price, min_quantity: input.minNights, currency: input.currency, active: true };
   if (current) {
     const { error } = await supabase.from("product_pricing_profiles").update(profile).eq("id", current.id);
     if (error) throw error;

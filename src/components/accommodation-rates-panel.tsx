@@ -25,7 +25,7 @@ export function AccommodationRatesPanel({ productId, units, canManage }: { produ
   const save = () =>
     saveRatePeriod(
       productId,
-      { name: f.name, unitId: f.unitId || null, from: f.from, to: f.to, currency: f.currency, price: Number(f.price), minNights: Number(f.minNights) },
+      { name: f.name, unitId: f.unitId || null, from: f.from, to: f.to, currency: f.currency, price: f.price, minNights: Number(f.minNights) },
       editing ?? undefined,
     )
       .then(() => { toast.success(editing ? "Tarifa actualizada" : "Tarifa creada"); setF(empty); setEditing(null); qc.invalidateQueries({ queryKey: key }); })
